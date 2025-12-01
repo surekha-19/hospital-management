@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Sign Up - HMS</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+  body{
+    font-family: 'Roboto', sans-serif;
+    margin:0;min-height:100vh;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(-45deg,#74b9ff,#a29bfe,#6c5ce7,#81ecec);
+    background-size:400% 400%;animation:shift 10s ease infinite;
+  }
+  @keyframes shift{
+    0%{background-position:0% 50%}
+    50%{background-position:100% 50%}
+    100%{background-position:0% 50%}
+  }
+  .card{
+    width:340px;padding:34px;border-radius:16px;
+    background:rgba(255,255,255,0.95);
+    box-shadow:0 12px 30px rgba(0,0,0,0.18);
+    text-align:center;backdrop-filter:blur(6px);
+  }
+  h2{color:#1976d2;margin-bottom:14px}
+  input{
+    width:92%;padding:10px;margin:8px 0;
+    border-radius:8px;border:1px solid #ccc;font-size:15px
+  }
+  button{
+    width:96%;padding:12px;margin-top:10px;
+    border-radius:10px;border:none;
+    background:linear-gradient(135deg,#6fb1fc,#4364f7);
+    color:#fff;font-weight:700;cursor:pointer;
+  }
+  .small{font-size:13px;margin-top:10px;color:#444}
+  a{color:#1976d2;text-decoration:none;font-weight:600}
+  .error{
+    color:#c62828;margin-top:8px;font-size:14px;height:18px;
+  }
+</style>
+</head>
+
+<body>
+<div class="card">
+  <h2>🩺 Create Account</h2>
+
+  <form id="signupForm" autocomplete="off">
+    <input id="username" type="text" placeholder="Username" required />
+    <input id="password" type="password" placeholder="Password" required />
+    <input id="confirm" type="password" placeholder="Confirm Password" required />
+    <div class="error" id="errorMsg"></div>
+    <button type="submit">Sign Up</button>
+  </form>
+
+  <div class="small">
+    Already have an account? <a href="login.html">Login</a>
+  </div>
+</div>
+
+<script>
+const API = "http://localhost:5000/auth/signup";
+
+document.getElementById('signupForm').addEventListener('submit', async function(e){
+  e.preventDefault();
+
+  const u = document.getElementById('username').value.trim();
+  const p = document.getElementById('password').value;
+  const c = document.getElementById('confirm').value;
+  const eMsg = document.getElementById('errorMsg');
+  eMsg.textContent = "";
+
+  if(u.length < 3){ eMsg.textContent = "Username must be at least 3 characters."; return; }
+  if(p.length < 4){ eMsg.textContent = "Password must be at least 4 characters."; return; }
+  if(p !== c){ eMsg.textContent = "Passwords do not match."; return; }
+
+  try {
+    const res = await fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ username: u, password: p })
+    });
+
+    const data = await res.json();
+
+    if(!res.ok){
+      eMsg.textContent = data.message || "Signup failed.";
+      return;
+    }
+
+    alert("✅ Account created successfully. Please log in.");
+    window.location.href = "login.html";
+
+  } catch (err) {
+    console.error(err);
+    eMsg.textContent = "Server error. Try again.";
+  }
+});
+</script>
+
+</body>
+</html>

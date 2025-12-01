@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hospital Management Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+<style>
+body {
+  font-family: 'Roboto', sans-serif;
+  margin: 0;
+  background: linear-gradient(135deg, #74b9ff, #81ecec, #a29bfe, #6c5ce7);
+  background-size: 400% 400%;
+  animation: gradient 10s ease infinite;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  color: #333;
+}
+@keyframes gradient {
+  0% {background-position: 0% 50%;}
+  50% {background-position: 100% 50%;}
+  100% {background-position: 0% 50%;}
+}
+h1 {
+  margin-top: 60px;
+  color: #fff;
+  text-shadow: 2px 2px 5px rgba(0,0,0,0.2);
+}
+.container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 25px;
+  margin-top: 40px;
+}
+.card {
+  width: 220px;
+  height: 160px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+  text-align: center;
+  transition: all 0.3s;
+  padding: 25px;
+}
+.card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+}
+.card h3 { color: #1976d2; margin-bottom: 10px; }
+.card a {
+  display: inline-block;
+  margin-top: 15px;
+  text-decoration: none;
+  background: #1976d2;
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: background 0.3s;
+}
+.card a:hover { background: #0f4c8a; }
+.btn-container {
+  margin-top: 40px;
+}
+button {
+  padding: 12px 25px;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 10px;
+  transition: all 0.3s;
+}
+#howItWorksBtn {
+  background: linear-gradient(135deg, #6fb1fc, #4364f7);
+  color: #fff;
+}
+#howItWorksBtn:hover { transform: scale(1.05); background: linear-gradient(135deg, #4364f7, #1976d2); }
+#logoutBtn {
+  background: #f44336;
+  color: #fff;
+}
+#logoutBtn:hover { background: #d32f2f; transform: scale(1.05); }
+
+/* Modal Styling */
+.modal {
+  display: none;
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.6);
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+}
+.modal-content {
+  background: #fff;
+  border-radius: 10px;
+  width: 400px;
+  max-width: 90%;
+  padding: 25px;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+  text-align: center;
+  animation: fadeIn 0.3s ease;
+}
+@keyframes fadeIn {
+  from {transform: scale(0.8); opacity: 0;}
+  to {transform: scale(1); opacity: 1;}
+}
+.close {
+  float: right;
+  font-size: 22px;
+  cursor: pointer;
+  color: #555;
+}
+.close:hover { color: #000; }
+</style>
+</head>
+<body>
+  <h1 id="welcomeText">🏥 Welcome to HMS Dashboard</h1>
+
+  <div class="container">
+    <div class="card">
+      <h3>Patients</h3>
+      <p>Manage patient records and info.</p>
+      <a href="patients.html">Open</a>
+    </div>
+
+    <div class="card">
+      <h3>Doctors</h3>
+      <p>View and manage doctor details.</p>
+      <a href="doctors.html">Open</a>
+    </div>
+
+    <div class="card">
+      <h3>Appointments</h3>
+      <p>Schedule and track appointments.</p>
+      <a href="appointments.html">Open</a>
+    </div>
+  </div>
+
+  <div class="btn-container">
+    <button id="howItWorksBtn">❔ How It Works</button>
+    <button id="logoutBtn">🚪 Logout</button>
+  </div>
+
+  <!-- Modal -->
+  <div id="howItWorksModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2>How It Works ⚙️</h2>
+      <p>This Hospital Management System lets you:</p>
+      <ul style="text-align:left; margin-top:15px;">
+        <li>👨‍⚕️ Add and manage patients & doctors</li>
+        <li>📅 Schedule and update appointments</li>
+        <li>🧩 All pages are linked for smooth workflow</li>
+        <li>💾 Data can be extended with backend (Node/MySQL)</li>
+        <li>🚀 Deployed easily using Docker & CI/CD</li>
+      </ul>
+    </div>
+  </div>
+
+<script>
+const modal = document.getElementById('howItWorksModal');
+const btn = document.getElementById('howItWorksBtn');
+const span = document.getElementsByClassName('close')[0];
+
+btn.onclick = function() { modal.style.display = 'flex'; }
+span.onclick = function() { modal.style.display = 'none'; }
+window.onclick = function(e) { if (e.target === modal) modal.style.display = 'none'; }
+
+// show user from localStorage
+const user = localStorage.getItem('hms_currentUser');
+if(user){
+  document.getElementById('welcomeText').textContent = `🏥 Welcome, ${user}!`;
+} else {
+  window.location.href = 'login.html'; // redirect if not logged in
+}
+
+// logout
+document.getElementById('logoutBtn').addEventListener('click', function(){
+  localStorage.removeItem('hms_currentUser');
+  window.location.href = 'login.html';
+});
+</script>
+</body>
+</html>

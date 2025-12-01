@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Appointments - Hospital Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+/* Background Animation */
+body {
+  font-family: 'Roboto', sans-serif;
+  background: linear-gradient(270deg, #74b9ff, #a29bfe, #6c5ce7);
+  background-size: 600% 600%;
+  animation: gradientMove 10s ease infinite;
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+@keyframes gradientMove {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+nav {
+  width: 100%;
+  background: rgba(255,255,255,0.9);
+  box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+  display: flex;
+  justify-content: space-between;
+  padding: 15px 40px;
+  position: sticky;
+  top: 0;
+}
+nav h2 { color: #1976d2; }
+nav a {
+  text-decoration: none;
+  color: #1976d2;
+  margin: 0 10px;
+}
+
+.container {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  padding: 40px;
+  margin-top: 40px;
+  width: 80%;
+  max-width: 900px;
+  text-align: center;
+}
+
+h2, h3 { color: #1976d2; }
+
+form input {
+  padding: 10px;
+  margin: 5px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  width: 180px;
+}
+
+form button {
+  padding: 10px 15px;
+  background: linear-gradient(135deg, #6fb1fc, #4364f7);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 25px;
+  background: white;
+  border-radius: 10px;
+  overflow: hidden;
+}
+th, td {
+  padding: 12px;
+  border: 1px solid #ddd;
+}
+th {
+  background: #1976d2;
+  color: white;
+}
+tr:nth-child(even) { background-color: #f9f9f9; }
+
+.delete-btn {
+  background: #f44336;
+  color: white;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.update-btn {
+  background: #ff9800;
+  color: white;
+  border: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-right: 5px;
+}
+
+</style>
+</head>
+
+<body>
+<nav>
+  <h2>🏥 Hospital Management System</h2>
+  <div>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="patients.html">Patients</a>
+    <a href="doctors.html">Doctors</a>
+    <a href="appointments.html">Appointments</a>
+    <a href="login.html">Logout</a>
+  </div>
+</nav>
+
+<div class="container">
+  <h2>📅 Appointments Management</h2>
+  <h3>Add or Update Appointment</h3>
+
+  <form id="appointmentForm">
+    <input type="hidden" id="aId">
+    <input type="text" id="aPatient" placeholder="Patient Name" required>
+    <input type="text" id="aDoctor" placeholder="Doctor Name" required>
+    <input type="date" id="aDate" required>
+    <input type="time" id="aTime" required>
+    <button type="submit" id="submitBtn">Add Appointment</button>
+  </form>
+
+  <table id="appointmentTable">
+    <thead>
+      <tr>
+        <th>Patient</th>
+        <th>Doctor</th>
+        <th>Date</th>
+        <th>Time</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<script>
+const API = "http://localhost:5000/appointments";
+
+const form = document.getElementById("appointmentForm");
+const tableBody = document.querySelector("#appointmentTable tbody");
+const submitBtn = document.getElementById("submitBtn");
+
+let editId = null;
+
+// Load appointments
+function loadAppointments() {
+  fetch(API)
+    .then(res => res.json())
+    .then(data => {
+      tableBody.innerHTML = "";
+      data.forEach(app => {
+        const row = document.createElement("tr");
+        row.innerHTML = `
+          <td>${app.patient}</td>
+          <td>${app.doctor}</td>
+          <td>${app.date}</td>
+          <td>${app.time}</td>
+          <td>
+            <button class="update-btn" onclick="editAppointment('${app._id}', '${app.patient}', '${app.doctor}', '${app.date}', '${app.time}')">Update</button>
+            <button class="delete-btn" onclick="deleteAppointment('${app._id}')">Delete</button>
+          </td>
+        `;
+        tableBody.appendChild(row);
+      });
+    });
+}
+
+// Add or Update
+form.addEventListener("submit", function(e) {
+  e.preventDefault();
+
+  const appointment = {
+    patient: document.getElementById("aPatient").value,
+    doctor: document.getElementById("aDoctor").value,
+    date: document.getElementById("aDate").value,
+    time: document.getElementById("aTime").value,
+  };
+
+  // Update
+  if (editId) {
+    fetch(`${API}/${editId}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(appointment),
+    }).then(() => {
+      editId = null;
+      submitBtn.textContent = "Add Appointment";
+      form.reset();
+      loadAppointments();
+    });
+
+  } else {
+    // Add
+    fetch(API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(appointment),
+    }).then(() => {
+      form.reset();
+      loadAppointments();
+    });
+  }
+});
+
+// Fill form to edit
+function editAppointment(id, patient, doctor, date, time) {
+  editId = id;
+  document.getElementById("aPatient").value = patient;
+  document.getElementById("aDoctor").value = doctor;
+  document.getElementById("aDate").value = date;
+  document.getElementById("aTime").value = time;
+  submitBtn.textContent = "Update Appointment";
+}
+
+// Delete
+function deleteAppointment(id) {
+  if (confirm("Delete this appointment?")) {
+    fetch(`${API}/${id}`, { method: "DELETE" })
+      .then(() => loadAppointments());
+  }
+}
+
+// Initial load
+loadAppointments();
+</script>
+
+</body>
+</html>
